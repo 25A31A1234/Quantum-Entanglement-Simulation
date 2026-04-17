@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Quantum Simulator: State Vector Evolution | Neon Circuit</title>
+    <style>
+        /* ----------------------------------------------
+            MERGED FUTURISTIC NEON SCI-FI QUANTUM THEME
+            Includes starfield, glassmorphism, animations
+        ------------------------------------------------ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* futuristic feel, but text selectable if needed */
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Orbitron', 'Poppins', 'Courier New', monospace;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03050b);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            color: #eef5ff;
+            padding: 20px;
+        }
+
+        /* ---------- STAR / PARTICLE BACKGROUND ---------- */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(2px 2px at 25% 40%, rgba(0, 255, 255, 0.6), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 65% 85%, rgba(255, 20, 147, 0.5), rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 85% 15%, rgba(0, 255, 255, 0.4), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 10% 70%, white, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 45% 95%, #ff66cc, rgba(0,0,0,0));
+            background-repeat: no-repeat;
+            background-size: 250px 250px, 300px 300px, 400px 400px, 200px 200px, 350px 350px;
+            animation: starsFloat 40s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes starsFloat {
+            0% { background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%; }
+            100% { background-position: 100% 100%, 80% 60%, 120% 40%, 50% 80%, 70% 100%; }
+        }
+
+        .gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 40% 50%, rgba(10, 20, 40, 0.3), rgba(0, 0, 0, 0.8));
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ---------- GLASSMORPHISM PANEL ---------- */
+        .glass-panel {
+            background: rgba(12, 20, 35, 0.45);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 255, 255, 0.7);
+            box-shadow: 0 12px 40px rgba(0, 255, 255, 0.3), 0 0 20px rgba(255, 0, 255, 0.2);
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header */
+        .header-glow {
+            text-align: center;
+            padding: 28px 24px 20px;
+            background: rgba(8, 16, 28, 0.6);
+            backdrop-filter: blur(16px);
+        }
+
+        .neon-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0ff, #f0f, #0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px rgba(0, 255, 255, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .subtitle-glow {
+            font-size: 1rem;
+            color: #bbddff;
+            text-shadow: 0 0 6px cyan;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        .quantum-divider {
+            height: 2px;
+            margin-top: 18px;
+            background: linear-gradient(90deg, transparent, cyan, magenta, transparent);
+            width: 70%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .circuit-panel, .state-panel {
+            padding: 20px;
+        }
+
+        .graph-panel {
+            grid-column: span 2;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 1.5px;
+            background: linear-gradient(120deg, #ccf4ff, #ffb3ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .cyan-glow {
+            text-shadow: 0 0 5px cyan;
+            color: cyan;
+        }
+
+        .pink-glow {
+            text-shadow: 0 0 5px #ff66cc;
+            color: #ff99ee;
+        }
+
+        /* ---------- CIRCUIT SVG STYLES ---------- */
+        .circuit-canvas-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 24px;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            transition: 0.2s;
+        }
+
+        #circuit-svg {
+            width: 100%;
+            background: rgba(2, 6, 15, 0.7);
+            border-radius: 20px;
+            display: block;
+        }
+
+        .circuit-legend {
+            display: flex;
+            gap: 28px;
+            justify-content: center;
+            margin-top: 12px;
+            font-size: 0.8rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.5);
+            padding: 5px 14px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+        }
+
+        .gate-badge {
+            font-weight: bold;
+            background: #1e2a3a;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-family: monospace;
+            font-size: 1rem;
+        }
+
+        .hadamard-badge {
+            color: cyan;
+            border: 1px solid cyan;
+            box-shadow: 0 0 6px cyan;
+        }
+
+        .cnot-badge {
+            color: #ff66cc;
+            border: 1px solid #ff66cc;
+            box-shadow: 0 0 6px #ff66cc;
+        }
+
+        /* State Vector Table (steps) */
+        .state-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .step-card {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            padding: 15px 12px;
+            border-radius: 20px;
+            flex: 1;
+            text-align: center;
+            border-left: 3px solid cyan;
+            transition: all 0.3s;
+        }
+
+        .step-arrow {
+            font-size: 2rem;
+            color: cyan;
+            text-shadow: 0 0 8px magenta;
+        }
+
+        .step-header {
+            font-size: 0.8rem;
+            color: #aaf0ff;
+            letter-spacing: 1px;
+        }
+
+        .step-state {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            margin: 8px 0;
+            background: rgba(0, 255, 255, 0.1);
+            padding: 6px;
+            border-radius: 16px;
+            color: #ccf6ff;
+        }
+
+        .step-amps {
+            font-size: 0.7rem;
+            color: #b8e2ff;
+        }
+
+        .current-step-label {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            background: linear-gradient(90deg, #0ff1, #f0f1);
+            padding: 8px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+
+        /* Graph canvas + wave animation */
+        .graph-container {
+            position: relative;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #probCanvas {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            background: #03050e;
+            border-radius: 28px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            border: 1px solid cyan;
+            transition: all 0.2s;
+        }
+
+        .wave-animation-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            border-radius: 28px;
+            background: radial-gradient(circle at 30% 50%, rgba(0,255,255,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 15px 0 10px;
+        }
+
+        .quantum-btn {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid cyan;
+            color: cyan;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 12px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 1.5px;
+            font-family: 'Orbitron', monospace;
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+        }
+
+        .quantum-btn:hover {
+            transform: scale(1.03);
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px cyan, 0 0 8px magenta;
+            border-color: magenta;
+            color: white;
+            text-shadow: 0 0 5px cyan;
+        }
+
+        .next-btn {
+            border-color: #0ff;
+        }
+
+        .measure-btn {
+            border-color: #ff66cc;
+            color: #ff99ff;
+            box-shadow: 0 0 8px #ff66cc;
+        }
+
+        .reset-btn {
+            border-color: #88aaff;
+            color: #bbddff;
+        }
+
+        .initial-select {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid cyan;
+            border-radius: 40px;
+            padding: 10px 18px;
+            font-family: 'Orbitron', monospace;
+            color: cyan;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            outline: none;
+        }
+
+        .initial-select option {
+            background: #0a0f1e;
+            color: white;
+        }
+
+        .measurement-result {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 40px;
+            display: inline-block;
+            width: auto;
+            min-width: 200px;
+            backdrop-filter: blur(8px);
+            transition: 0.2s;
+        }
+
+        .footer-note {
+            text-align: center;
+            padding: 12px;
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        /* Measurement collapse animation */
+        @keyframes collapseGlow {
+            0% { transform: scale(1); text-shadow: 0 0 0px; opacity: 1; }
+            50% { transform: scale(0.95); text-shadow: 0 0 20px magenta, 0 0 30px cyan; opacity: 0.8; }
+            100% { transform: scale(1); text-shadow: 0 0 12px cyan; opacity: 1; }
+        }
+
+        .collapse-animation {
+            animation: collapseGlow 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        /* active gate animation for circuit svg */
+        .gate-pulse {
+            filter: drop-shadow(0 0 8px cyan);
+            transition: filter 0.2s;
+        }
+
+        /* wave pre-measurement animation */
+        .wave-pulse {
+            animation: waveRipple 0.6s ease-out 2;
+        }
+
+        @keyframes waveRipple {
+            0% { opacity: 0.4; transform: scale(1); background: radial-gradient(circle, cyan, transparent);}
+            100% { opacity: 0; transform: scale(1.8); background: radial-gradient(circle, magenta, transparent);}
+        }
+
+        /* Responsive */
+        @media (max-width: 850px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .graph-panel {
+                grid-column: span 1;
+            }
+            .neon-title {
+                font-size: 1.8rem;
+            }
+            .step-state {
+                font-size: 0.75rem;
+            }
+            .quantum-btn {
+                padding: 8px 18px;
+                font-size: 0.8rem;
+            }
+        }
+
+        .highlight-bar {
+            filter: drop-shadow(0 0 12px #ff44ff);
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="gradient-overlay"></div>
+
+<div class="dashboard-container">
+    <div class="header-glow glass-panel">
+        <h1 class="neon-title">⚛️ QUANTUM STATE EVOLUTION ⚛️</h1>
+        <div class="subtitle-glow">Hadamard ⊕ CNOT → Entanglement | Probability Distribution & State Vector</div>
+        <div class="quantum-divider"></div>
+    </div>
+
+    <div class="main-grid">
+        <!-- LEFT: Circuit Panel -->
+        <div class="circuit-panel glass-panel">
+            <h2 class="section-title">🌀 QUANTUM CIRCUIT</h2>
+            <div class="circuit-canvas-container">
+                <svg id="circuit-svg" viewBox="0 0 500 160" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Qubit lines -->
+                    <line x1="30" y1="40" x2="470" y2="40" stroke="#0ff" stroke-width="2" stroke-dasharray="4 3"/>
+                    <line x1="30" y1="120" x2="470" y2="120" stroke="#ff66cc" stroke-width="2" stroke-dasharray="4 3"/>
+                    <text x="10" y="45" fill="#0ff" font-size="12">|0⟩</text>
+                    <text x="10" y="125" fill="#ff66cc" font-size="12">|1⟩</text>
+                    <!-- H gate -->
+                    <rect x="120" y="25" width="40" height="30" rx="6" fill="#0a1428" stroke="#0ff" stroke-width="1.5"/>
+                    <text x="132" y="46" fill="#0ff" font-size="14" font-weight="bold">H</text>
+                    <!-- CNOT -->
+                    <circle cx="280" cy="40" r="12" fill="none" stroke="#ff66cc" stroke-width="2"/>
+                    <text x="275" y="45" fill="#ff66cc" font-size="12" font-weight="bold">⊕</text>
+                    <line x1="280" y1="52" x2="280" y2="108" stroke="#ff66cc" stroke-width="2.5"/>
+                    <circle cx="280" cy="120" r="8" fill="#ff66cc" opacity="0.6"/>
+                    <text x="276" y="124" fill="black" font-size="10" font-weight="bold">●</text>
+                    <!-- Labels -->
+                    <text x="130" y="70" fill="cyan" font-size="9">Hadamard</text>
+                    <text x="268" y="145" fill="#ff99ee" font-size="9">CNOT</text>
+                </svg>
+            </div>
+            <div class="circuit-legend">
+                <div class="legend-item"><span class="gate-badge hadamard-badge">H</span><span>Hadamard (Superposition)</span></div>
+                <div class="legend-item"><span class="gate-badge cnot-badge">⊕</span><span>CNOT (Entanglement)</span></div>
+            </div>
+            <div class="button-group">
+                <select id="initialStateSelect" class="initial-select">
+                    <option value="00">|00⟩  (Ground)</option>
+                    <option value="01">|01⟩  (Excited first)</option>
+                    <option value="10">|10⟩  (Excited second)</option>
+                    <option value="11">|11⟩  (Max excited)</option>
+                    <option value="plus0">|+0⟩ = (|00⟩+|10⟩)/√2</option>
+                    <option value="plus1">|+1⟩ = (|01⟩+|11⟩)/√2</option>
+                </select>
+                <button id="resetBtn" class="quantum-btn reset-btn">⟳ RESET & INIT</button>
+                <button id="stepBtn" class="quantum-btn next-btn">▶ APPLY H & CNOT</button>
+                <button id="measureBtn" class="quantum-btn measure-btn">📡 MEASURE</button>
+            </div>
+        </div>
+
+        <!-- RIGHT: State Vector Evolution Panel -->
+        <div class="state-panel glass-panel">
+            <h2 class="section-title">📊 STATE VECTOR EVOLUTION</h2>
+            <div id="stateStepsContainer" class="state-steps">
+                <!-- Dynamic steps injected via JS -->
+            </div>
+            <div id="currentStepLabel" class="current-step-label">⚡ Current: Initial State</div>
+            <div id="measurementDisplay" class="measurement-result">⟁ Measurement: —</div>
+        </div>
+
+        <!-- BOTTOM: Probability Graph -->
+        <div class="graph-panel glass-panel">
+            <h2 class="section-title">📈 PROBABILITY DISTRIBUTION</h2>
+            <div class="graph-container" id="graphContainer">
+                <canvas id="probCanvas" width="500" height="300" style="width:100%; height:auto; max-width:500px; aspect-ratio:500/300"></canvas>
+                <div class="wave-animation-bg" id="waveBg"></div>
+            </div>
+            <div class="footer-note">🔮 Probabilities after each gate | Wave collapse upon measurement</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- QUANTUM SIMULATION ENGINE ----------
+    // Basis states: 2-qubit: |00>, |01>, |10>, |11> index 0,1,2,3
+    let currentState = [1, 0, 0, 0];   // amplitude vector (complex numbers stored as real for simplicity)
+    let stepIndex = 0;                 // 0: initial, 1: after H on q0, 2: after CNOT (final entangled)
+    let measuredOutcome = null;
+    let isMeasured = false;
+
+    // Helper: apply Hadamard on qubit 0 (first qubit)
+    function applyHadamardOnQ0(state) {
+        // H ⊗ I on 2 qubits: |00> -> (|00>+|10>)/√2 , |01> -> (|01>+|11>)/√2, |10> -> (|00>-|10>)/√2, |11> -> (|01>-|11>)/√2
+        const a0 = state[0], a1 = state[1], a2 = state[2], a3 = state[3];
+        const sqrt2 = Math.sqrt(2);
+        return [
+            (a0 + a2) / sqrt2,
+            (a1 + a3) / sqrt2,
+            (a0 - a2) / sqrt2,
+            (a1 - a3) / sqrt2
+        ];
+    }
+
+    // Apply CNOT (control q0, target q1): if q0=1 then flip q1
+    // Basis mapping: |00>->|00>, |01>->|01>, |10>->|11>, |11>->|10>
+    function applyCNOT(state) {
+        return [state[0], state[1], state[3], state[2]];
+    }
+
+    // Full circuit evolution: initial -> H -> CNOT
+    function evolveFullCircuit(initialAmps) {
+        const afterH = applyHadamardOnQ0(initialAmps);
+        const afterCNOT = applyCNOT(afterH);
+        return { initial: [...initialAmps], afterH, afterCNOT };
+    }
+
+    // reset to a given initial state by name
+    function setInitialState(stateName) {
+        let newAmps = [0,0,0,0];
+        switch(stateName) {
+            case '00': newAmps = [1,0,0,0]; break;
+            case '01': newAmps = [0,1,0,0]; break;
+            case '10': newAmps = [0,0,1,0]; break;
+            case '11': newAmps = [0,0,0,1]; break;
+            case 'plus0': 
+                newAmps = [1/Math.sqrt(2), 0, 1/Math.sqrt(2), 0];
+                break;
+            case 'plus1':
+                newAmps = [0, 1/Math.sqrt(2), 0, 1/Math.sqrt(2)];
+                break;
+            default: newAmps = [1,0,0,0];
+        }
+        // normalize just in case
+        let norm = Math.hypot(...newAmps);
+        if(norm > 0) newAmps = newAmps.map(a => a/norm);
+        currentState = newAmps;
+        stepIndex = 0;
+        measuredOutcome = null;
+        isMeasured = false;
+        updateUI();
+        renderProbabilityCanvas(currentState);
+    }
+
+    // Step through evolution (0->H, 1->CNOT)
+    function stepEvolution() {
+        if(isMeasured) {
+            // If measured, reset measurement flag but keep state? Better reset to avoid inconsistency
+            alert("System collapsed. Please reset before new evolution.");
+            return;
+        }
+        if(stepIndex === 0) {
+            // apply H gate
+            currentState = applyHadamardOnQ0(currentState);
+            stepIndex = 1;
+            animateGatePulse('H');
+        } else if(stepIndex === 1) {
+            // apply CNOT
+            currentState = applyCNOT(currentState);
+            stepIndex = 2;
+            animateGatePulse('CNOT');
+        } else {
+            // already at final entangled state, maybe reset first
+            alert("Circuit already fully applied (Entangled state). Press RESET to try new initial state.");
+            return;
+        }
+        measuredOutcome = null;
+        renderProbabilityCanvas(currentState);
+        updateUI();
+    }
+
+    // Measurement with collapse
+    function performMeasurement() {
+        if(isMeasured) {
+            alert("Already measured. Reset to continue.");
+            return;
+        }
+        // compute probabilities
+        const probs = currentState.map(amp => amp * amp);
+        const rand = Math.random();
+        let cumulative = 0;
+        let chosenIndex = 0;
+        for(let i=0; i<probs.length; i++) {
+            cumulative += probs[i];
+            if(rand < cumulative) {
+                chosenIndex = i;
+                break;
+            }
+        }
+        // collapse state to chosen basis
+        const newState = [0,0,0,0];
+        newState[chosenIndex] = 1;
+        currentState = newState;
+        isMeasured = true;
+        measuredOutcome = chosenIndex;
+        const basisLabels = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
+        document.getElementById('measurementDisplay').innerHTML = `📡 MEASURED: ${basisLabels[chosenIndex]}  (Collapsed)`;
+        const measDiv = document.getElementById('measurementDisplay');
+        measDiv.classList.remove('collapse-animation');
+        void measDiv.offsetWidth;
+        measDiv.classList.add('collapse-animation');
+        
+        // Wave ripple effect
+        const waveBg = document.getElementById('waveBg');
+        waveBg.style.opacity = '1';
+        waveBg.classList.add('wave-pulse');
+        setTimeout(() => { waveBg.style.opacity = '0'; waveBg.classList.remove('wave-pulse'); }, 600);
+        
+        renderProbabilityCanvas(currentState);
+        updateUI();
+    }
+
+    function resetSimulation() {
+        const select = document.getElementById('initialStateSelect');
+        setInitialState(select.value);
+        document.getElementById('measurementDisplay').innerHTML = `⟁ Measurement: —`;
+        isMeasured = false;
+        measuredOutcome = null;
+        stepIndex = 0;
+        updateUI();
+        renderProbabilityCanvas(currentState);
+    }
+
+    // UI update: show state vectors for initial, after H, after CNOT (based on current stepIndex)
+    function updateUI() {
+        const selectVal = document.getElementById('initialStateSelect').value;
+        let initAmps;
+        switch(selectVal) {
+            case '00': initAmps = [1,0,0,0]; break;
+            case '01': initAmps = [0,1,0,0]; break;
+            case '10': initAmps = [0,0,1,0]; break;
+            case '11': initAmps = [0,0,0,1]; break;
+            case 'plus0': initAmps = [1/Math.sqrt(2),0,1/Math.sqrt(2),0]; break;
+            case 'plus1': initAmps = [0,1/Math.sqrt(2),0,1/Math.sqrt(2)]; break;
+            default: initAmps = [1,0,0,0];
+        }
+        const fullEvo = evolveFullCircuit(initAmps);
+        
+        // Determine which states to display based on stepIndex and measurement
+        let showInit = true, showH = false, showCNOT = false;
+        if(stepIndex >= 1) showH = true;
+        if(stepIndex >= 2) showCNOT = true;
+        if(isMeasured) {
+            // after measurement show only collapsed state
+            showInit = false; showH = false; showCNOT = false;
+        }
+        
+        const container = document.getElementById('stateStepsContainer');
+        container.innerHTML = '';
+        
+        function addStepCard(title, amplitudes, stepType, isActiveStep) {
+            const labels = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
+            const ampDisplay = amplitudes.map((a, idx) => `${labels[idx]}: ${a.toFixed(3)}`).join('  ');
+            const probDisplay = amplitudes.map((a, idx) => `P=${(a*a).toFixed(3)}`).join(' | ');
+            const card = document.createElement('div');
+            card.className = 'step-card';
+            if(isActiveStep) card.style.borderLeft = '4px solid magenta';
+            card.innerHTML = `
+                <div class="step-header">${title}</div>
+                <div class="step-state">ψ = ${ampDisplay}</div>
+                <div class="step-amps">${probDisplay}</div>
+            `;
+            container.appendChild(card);
+            if(stepType !== 'final') {
+                const arrow = document.createElement('div');
+                arrow.className = 'step-arrow';
+                arrow.innerHTML = '▶';
+                container.appendChild(arrow);
+            }
+        }
+        
+        if(!isMeasured) {
+            if(showInit) addStepCard('🌀 INITIAL STATE', initAmps, 'init', stepIndex===0);
+            if(showH) {
+                if(showInit) addStepCard('⚡ AFTER HADAMARD', fullEvo.afterH, 'h', stepIndex===1);
+                if(showCNOT) addStepCard('🔗 AFTER CNOT (ENTANGLED)', fullEvo.afterCNOT, 'final', stepIndex===2);
+            } else if(!showInit && !showH && !showCNOT) {
+                // fallback
+                addStepCard('⚛️ CURRENT STATE', currentState, 'current', true);
+            }
+        } else {
+            // measurement collapsed view
+            const labels = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
+            const collapsedIdx = currentState.findIndex(v => Math.abs(v) > 0.99);
+            const collapsedLabel = collapsedIdx !== -1 ? labels[collapsedIdx] : 'mixed';
+            const msgCard = document.createElement('div');
+            msgCard.className = 'step-card';
+            msgCard.style.borderLeft = '3px solid #ff66cc';
+            msgCard.innerHTML = `<div class="step-header">📡 COLLAPSED STATE</div>
+                                  <div class="step-state">${collapsedLabel}</div>
+                                  <div class="step-amps">Deterministic outcome</div>`;
+            container.appendChild(msgCard);
+        }
+        
+        let stepText = "";
+        if(isMeasured) stepText = "⚛️ System collapsed after measurement";
+        else if(stepIndex === 0) stepText = "⚡ Current: Initial State (before gates)";
+        else if(stepIndex === 1) stepText = "🌀 After Hadamard gate (superposition)";
+        else if(stepIndex === 2) stepText = "🔗 After CNOT (Bell state / entanglement)";
+        document.getElementById('currentStepLabel').innerHTML = stepText;
+    }
+    
+    // Draw probability bars
+    function renderProbabilityCanvas(state) {
+        const canvas = document.getElementById('probCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width = 500;
+        const h = canvas.height = 300;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#03050e';
+        ctx.fillRect(0, 0, w, h);
+        
+        const probs = state.map(amp => amp * amp);
+        const labels = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
+        const barWidth = (w - 100) / 4;
+        const maxBarHeight = h - 70;
+        for(let i=0; i<4; i++) {
+            let prob = probs[i];
+            let height = prob * maxBarHeight;
+            let x = 50 + i * (barWidth + 15);
+            let y = h - 40 - height;
+            let gradient = ctx.createLinearGradient(x, y, x, y+height);
+            gradient.addColorStop(0, '#0ff');
+            gradient.addColorStop(1, '#f0f');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x, y, barWidth-5, height);
+            ctx.strokeStyle = 'cyan';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(x, y, barWidth-5, height);
+            ctx.fillStyle = '#ccf6ff';
+            ctx.font = 'bold 14px "Courier New", monospace';
+            ctx.fillText(labels[i], x+5, h-18);
+            ctx.fillStyle = '#ffb3ff';
+            ctx.font = '12px monospace';
+            ctx.fillText(`${(prob*100).toFixed(1)}%`, x+8, y-6);
+        }
+        ctx.fillStyle = 'cyan';
+        ctx.font = '12px "Orbitron"';
+        ctx.fillText('Quantum Probability Distribution', w/2-120, 25);
+        if(isMeasured) {
+            ctx.fillStyle = '#ff66cc';
+            ctx.font = 'bold 14px monospace';
+            ctx.fillText('⚡ STATE COLLAPSED ⚡', w/2-85, h-10);
+        }
+    }
+    
+    function animateGatePulse(gate) {
+        const svg = document.getElementById('circuit-svg');
+        let target = null;
+        if(gate === 'H') {
+            target = document.querySelector('#circuit-svg rect');
+        } else if(gate === 'CNOT') {
+            target = document.querySelector('#circuit-svg circle');
+        }
+        if(target) {
+            target.classList.add('gate-pulse');
+            setTimeout(() => target.classList.remove('gate-pulse'), 300);
+        }
+        // also wave effect on graph container
+        const graphDiv = document.getElementById('graphContainer');
+        graphDiv.style.transform = 'scale(0.99)';
+        setTimeout(() => graphDiv.style.transform = '', 200);
+    }
+    
+    // Event listeners
+    document.getElementById('resetBtn').addEventListener('click', resetSimulation);
+    document.getElementById('stepBtn').addEventListener('click', stepEvolution);
+    document.getElementById('measureBtn').addEventListener('click', performMeasurement);
+    document.getElementById('initialStateSelect').addEventListener('change', () => {
+        resetSimulation();
+    });
+    
+    // initial draw
+    setInitialState('00');
+</script>
+</body>
+</html>
